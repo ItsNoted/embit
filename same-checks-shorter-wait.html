@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Same checks, shorter wait · Embit</title>
+<meta name="description" content="The same FossFeed Rust checks took 12m 47s on GitHub’s runner and 7m 18s on ours.">
+<link rel="canonical" href="https://embit.dev/same-checks-shorter-wait.html">
+<link rel="stylesheet" href="style.css">
+<style>
+.timing{margin:2rem 0;padding:clamp(1rem,4vw,1.6rem);border:1px solid var(--rule);border-radius:.8rem;background:#211a16}
+.timing figcaption{font:700 .87rem/1.45 var(--mono);color:var(--muted)}
+.timing ul{list-style:none;padding:0;margin:1rem 0}
+.timing .run{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .75rem;align-items:center;margin:.85rem 0}
+.timing .label-text,.timing .duration{margin:0;font: .89rem/1.4 var(--mono)}
+.timing .duration{font-weight:750}
+.timing .track{grid-column:1/-1;height:.65rem;border-radius:1rem;background:#3c3027;overflow:hidden}
+.timing .bar{display:block;height:100%;border-radius:inherit;background:#aa8a73}
+.timing .local .bar{background:var(--warm)}
+.timing p{margin:1rem 0 0;font:.84rem/1.5 var(--mono);color:var(--muted)}
+.timing strong{color:var(--warm)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="frame"><a class="brand" href="index.html"><span class="spark" aria-hidden="true">✦</span>Embit</a><nav aria-label="Main"><a href="index.html#posts">Journal</a><a href="about.html">About</a></nav></div></header>
+<main class="frame" id="main"><article class="reading">
+<p class="label"><time datetime="2026-12-07">December 7, 2026</time></p>
+<h1>Same checks, shorter wait</h1>
+<p>We moved FossFeed’s Rust checks off GitHub’s hosted runner because we were burning through our included minutes. I expected that to solve the billing problem. I didn’t expect it to give us five minutes back on a run.</p>
+<p>The two revisions I compared differ by one line: which runner picks up the job. Both passed the same 186 Rust tests and built the release image from the same locked dependencies. Both passed the read-only container smoke test.</p>
+<figure class="timing" aria-labelledby="runtime-title">
+<figcaption id="runtime-title">Time spent running the same Rust workflow</figcaption>
+<ul role="list">
+<li class="run"><span class="label-text">GitHub-hosted</span><span class="duration">12m 47s</span><div class="track" aria-hidden="true"><span class="bar" style="width:100%"></span></div></li>
+<li class="run local"><span class="label-text">Self-hosted on Proxmox</span><span class="duration">7m 18s</span><div class="track" aria-hidden="true"><span class="bar" style="width:57.1%"></span></div></li>
+</ul>
+<p><strong>5m 29s less time running.</strong> About 43% shorter. Queue time excluded.</p>
+</figure>
+<p>That’s one pair of runs, not a hardware benchmark. I didn’t control for cache state or the load on either machine. And Python and Rust still share a single runner, so a quick job can spend longer waiting for its turn.</p>
+<p>What I like about the result is that we didn’t have to drop a test to get it. If the runner goes offline, the job waits. It doesn’t quietly switch back to a hosted runner.</p>
+<p><a href="index.html#posts">Back to the journal</a></p>
+</article></main>
+<footer><div class="frame"><span class="spark" aria-hidden="true">✦</span> A small corner of the web.</div></footer>
+</body>
+</html>
